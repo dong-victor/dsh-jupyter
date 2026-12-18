@@ -21,14 +21,14 @@ import { createSessionGate, isPathInside, sessionCwdOf } from './gate.ts'
 
 /** Route family base. */
 export const JUPYTER_API = {
-  env: '/api/dsh-better-sidebar-jupyter/env',
-  notebook: '/api/dsh-better-sidebar-jupyter/notebook',
-  kernels: '/api/dsh-better-sidebar-jupyter/kernels',
-  kernelStatus: '/api/dsh-better-sidebar-jupyter/kernel/status',
-  kernelStop: '/api/dsh-better-sidebar-jupyter/kernel/stop',
-  kernelInterrupt: '/api/dsh-better-sidebar-jupyter/kernel/interrupt',
-  kernelRestart: '/api/dsh-better-sidebar-jupyter/kernel/restart',
-  kernelWs: '/api/dsh-better-sidebar-jupyter/kernel/ws',
+  env: '/api/dsh-jupyter/env',
+  notebook: '/api/dsh-jupyter/notebook',
+  kernels: '/api/dsh-jupyter/kernels',
+  kernelStatus: '/api/dsh-jupyter/kernel/status',
+  kernelStop: '/api/dsh-jupyter/kernel/stop',
+  kernelInterrupt: '/api/dsh-jupyter/kernel/interrupt',
+  kernelRestart: '/api/dsh-jupyter/kernel/restart',
+  kernelWs: '/api/dsh-jupyter/kernel/ws',
 }
 
 /** Cap on JSON request bodies (notebooks can be large — base64 images). */

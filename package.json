@@ -1,7 +1,7 @@
 {
-  "name": "@dong-victor/dsh-better-sidebar-jupyter",
-  "version": "0.3.0",
-  "description": "Jupyter notebook support for the dsh-better-sidebar editor: .ipynb opens inline as a runnable notebook viewer with IDEA/PyCharm-style run mode (Ctrl+Enter / Shift+Enter / run-all shortcuts, IDEA toolbar, gutter run icons, In/Out labels, execution duration, collapsible tracebacks), a lazy-start Python kernel (jupyter_client + ipykernel via python/bridge.py), background execution and save-back. Registers the ipynb file viewer through the ctx.betterSidebar service.",
+  "name": "@dong-victor/dsh-jupyter",
+  "version": "0.3.2",
+  "description": "DSH 独立 Jupyter Notebook 插件：.ipynb 在原生右侧栏中内联打开为可运行的笔记本视图，严格参照 IDEA/PyCharm 运行模式（Ctrl+Enter / Shift+Enter / 全部运行、工具栏、gutter 运行图标、In/Out 编号、执行耗时、可折叠 Traceback），懒启动 Python 内核、后台执行与保存回写。",
   "type": "module",
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
@@ -32,14 +32,8 @@
     "@deepseek-ai/cordis": "^4.2.0",
     "@deepseek-ai/dsh-host-webserver": "^0.3.0-rc.1",
     "@deepseek-ai/dsh-session": "^0.3.0-rc.1",
-    "dsh-better-sidebar": "^0.35.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
-  },
-  "peerDependenciesMeta": {
-    "dsh-better-sidebar": {
-      "optional": true
-    }
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "^0.3.0-rc.1"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "^4.2.1",
@@ -49,7 +43,6 @@
     "@types/react": "~18.3.1",
     "@types/react-dom": "~18.3.1",
     "@types/ws": "^8.5.10",
-    "dsh-better-sidebar": "^0.35.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "tsdown": "^0.22.2",
@@ -73,11 +66,18 @@
     "dsh",
     "deepseek-harness",
     "plugin",
-    "dsh-better-sidebar",
     "jupyter",
     "ipynb",
     "notebook"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dong-victor/dsh-jupyter.git"
+  },
+  "homepage": "https://github.com/dong-victor/dsh-jupyter#readme",
+  "bugs": {
+    "url": "https://github.com/dong-victor/dsh-jupyter/issues"
+  },
   "publishConfig": {
     "access": "public"
   },

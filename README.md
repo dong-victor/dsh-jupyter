@@ -1,87 +1,57 @@
-# dsh-better-sidebar-jupyter
+# @dong-victor/dsh-jupyter
 
-Jupyter notebook support for [dsh-better-sidebar](https://github.com/omdsh-dev/DSH-better-sidebar):
-`.ipynb` files open **inline in the sidebar editor** as a runnable notebook view —
-Python syntax highlighting, cell execution through a lazy-start Python kernel
-(`jupyter_client` + `ipykernel` via `python/bridge.py`), streaming outputs, and
-save-back.
+Standalone Jupyter Notebook plugin for DSH: `.ipynb` files open **inline in DSH's native right sidebar** as a runnable notebook view — Python syntax highlighting, cell execution through a lazy-start Python kernel (`jupyter_client` + `ipykernel` via `python/bridge.py`), streaming outputs, and save-back.
 
-Merged from the Jupyter support of `@dong-victor/dsh-explorer`, adapted to the
-better-sidebar plugin architecture: the viewer registers through the
-`ctx.betterSidebar.registerFileViewer` service, and every route is
-**session-scoped** — the notebook must live inside the conversation's working
-directory.
+The viewer registers an `extension`-priority resource tab (`patterns: ['*.ipynb']`) through DSH's native `ctx.sidebarRightTabs` and `sidebar.right.pane.tab` APIs (outranking the built-in fallback text previewer). Every host route is **session-scoped** — the notebook must live inside the conversation's working directory.
 
 ## Requirements
 
-- dsh-better-sidebar ≥ 0.13.0 (the `registerFileViewer` service)
+- DSH `>=0.3.0-rc.1 <0.4.0`
 - Python with `jupyter_client` and `ipykernel` for cell execution:
-  `pip install jupyter_client ipykernel`
+  ```bash
+  pip install jupyter_client ipykernel
+  ```
 
 ## Install
 
-```sh
-cd ~/.dsh && dsh plugin --profile web add @dong-victor/dsh-better-sidebar-jupyter
+```bash
+dsh plugin --profile <name> add @dong-victor/dsh-jupyter
 ```
 
-(or add it from the Side card settings → 文件预览 → “添加预览插件”.)
+Restart DSH after installing. Opening any `.ipynb` file in the workspace will automatically render it with the interactive notebook editor.
 
 ## What you get
 
-- `.ipynb` opens in the sidebar editor (single-click in the explorer / any
-  open-path flow), rendered by the inline notebook viewer.
-- **IDEA/PyCharm-style run mode** — shortcuts and toolbar mirror IntelliJ's
-  Jupyter support (Windows keymap):
+- `.ipynb` opens inline in DSH's native right sidebar as a runnable notebook editor.
+- **IDEA/PyCharm-style run mode** — shortcuts and toolbar mirror IntelliJ's Jupyter support:
   - `Ctrl+Enter` — run the current cell (stays in the cell for editing).
-  - `Shift+Enter` — run the current cell **and select the cell below**; when
-    there is no cell below, a new one is created (IDEA behavior).
+  - `Shift+Enter` — run the current cell **and select the cell below** (creates a new cell when at the end).
   - `Ctrl+Alt+Shift+Enter` — run all code cells.
   - `Ctrl+F2` — interrupt the running kernel.
-  - `Ctrl+Home` / `Ctrl+End` — move the caret to the start/end of the current
-    cell; outside an editor, focus the first/last cell of the notebook.
+  - `Ctrl+Home` / `Ctrl+End` — move caret to start/end of the current cell; outside an editor, focus the first/last cell.
   - `Ctrl/Cmd+S` — save.
-- **IDEA toolbar**: ▶ Run cell and select below · ▶▶ Run all · ■ Interrupt ·
-  ↻ Restart · ⏻ Shutdown · 🧹 Clear all outputs · ＋ Add cell below · ↑/↓ Move
-  cell · cell-type selector (Code/Markdown/Raw) · ⇡/⇣ select above/below ·
-  kernel status widget (state + kernel name) · save.
-- **Per-cell IDEA affordances**: green ▶ gutter run button on every code cell
-  (hover/selected), `In [n]` execution counter, `Out[n]` on results, and the
-  **execution duration in the cell's lower-left corner** (hover shows the
-  completion date/time). Error outputs render as **collapsible tracebacks**
-  (IDEA-style summary row + expand toggle).
-- Lazy kernel: the Python bridge starts on the first run — no startup cost for
-  plain browsing. Kernels keep running in the background while the editor is
-  closed, and finished executions are written back into the `.ipynb` file
-  (run-all survives tab switches / session switches / reconnects). Reopening a
-  notebook — or coming back after switching sessions — **re-syncs the whole
-  batch**: the executing cell shows as running with its latest partial output,
-  and the queued tail of a run-all batch shows as queued.
-- **Explorer indicator**: notebooks whose kernel is alive get a **green dot**
-  next to their file name in the sidebar file browser (pulsing while a cell
-  executes), so a background run is visible even with the notebook closed.
-- Syntax highlighting follows the app theme (IDEA/Darcula-style Python
-  highlighting, `--dsw-*` tokens).
+- **IDEA toolbar**: Run cell and select below · Run all · Interrupt · Restart · Shutdown · Clear all outputs · Add cell below · Move cell up/down · cell-type selector (Code/Markdown/Raw) · select above/below · kernel status indicator · save.
+- **Per-cell affordances**: gutter run button on every code cell, `In [n]` execution counter, `Out[n]` on results, execution duration badge, and collapsible error tracebacks.
+- **Lazy background kernel**: the Python bridge starts on the first run — no startup cost for plain browsing. Kernels keep running in the background while the tab is closed, and finished executions are written back into the `.ipynb` file. Reopening a notebook re-syncs the running state and queued cells.
+- **Theme-aware syntax highlighting**: follows DSH's active theme via `--dsw-*` tokens.
 
 ## Architecture
 
-- `src/index.ts` (host half): mounts the fenced routes
-  `/api/dsh-better-sidebar-jupyter/*` (env / notebook GET+PUT / kernel
-  lifecycle) and the kernel WebSocket upgrade, with one `KernelManager` per
-  notebook path. Every request carries `sessionId` (+ optional `cwd`) and a
-  `path`; `src/host/gate.ts` requires the canonical path to live inside the
-  session's authoritative working directory.
-- `python/bridge.py`: a JSON-lines RPC shim that owns the real Jupyter kernel
-  (all ZeroMQ handling stays in Python — no native ZMQ bindings in Node).
-- `src/client/` (client half): the `.ipynb` file viewer (`NotebookView`) wraps
-  the notebook editor UI (`EditorView` + cells + outputs), talking to the host
-  through a session-scoped `JupyterApi`.
+- `src/index.ts` (host half): mounts the fenced routes `/api/dsh-jupyter/*` (env / notebook GET+PUT / kernel lifecycle) and the kernel WebSocket upgrade, with one `KernelManager` per notebook path. Every request carries `sessionId` and `path`; `src/host/gate.ts` requires the canonical path to stay inside the session's authoritative working directory.
+- `python/bridge.py`: a JSON-lines RPC shim that owns the real Jupyter kernel (all ZeroMQ handling stays in Python — no native ZMQ bindings in Node).
+- `src/client/` (client half): registers the `.ipynb` tab type via `ctx.sidebarRightTabs` and renders `NotebookView` inside `sidebar.right.pane.tab`, talking to the host through a session-scoped `JupyterApi`.
 
 ## Security
 
-All routes pass the same browser-trust fence as the DSH `/api` gateway
-(Host-header loopback or `trustedHosts`), and notebook paths are gated to the
-session's cwd — a cross-site page cannot reach the kernel or read/write files
-outside the conversation's directory.
+All routes pass the same browser-trust and authentication check as the DSH `/api` gateway (`connection.admit`, falling back to Host/Origin loopback checks), and notebook paths are gated to the session's working directory.
+
+## Build & Test
+
+```bash
+pnpm install
+pnpm run build
+pnpm test
+```
 
 ## License
 

@@ -15,7 +15,7 @@ import { isTrustedApiRequest } from './host/fence.ts'
 import { makeRoutes } from './host/routes.ts'
 
 /** Plugin identity for cordis.yml rows / the bundle patch. */
-export const name = 'dsh-better-sidebar-jupyter'
+export const name = 'dsh-jupyter'
 
 /** Services required before mounting: the webserver routes and the session
  *  store (authoritative cwd for the path gate).

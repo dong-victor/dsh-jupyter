@@ -32,7 +32,14 @@ function baseQuery(): string {
  * session changes and removes any inserted dots.
  */
 export function startKernelDotPoller(ctx: unknown): () => void {
-  const list = (ctx as { sessions?: { list?: SessionsList } } | null)?.sessions?.list
+  let list: SessionsList | undefined
+  try {
+    const get = (ctx as { get?: (name: string) => unknown } | null)?.get
+    const sessions = typeof get === 'function' ? get.call(ctx, 'sessions') : undefined
+    list = (sessions as { list?: SessionsList } | undefined)?.list
+  } catch {
+    list = undefined
+  }
   /** Resolve the active session id (or null when none / API missing). */
   const activeSessionId = (): string | null => {
     if (list === undefined) return null
