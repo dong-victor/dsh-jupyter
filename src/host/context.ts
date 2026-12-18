@@ -21,7 +21,17 @@ export interface PluginSessionStore {
   get(id: string): { header: PluginSessionHeader } | undefined
 }
 
-/** The web runtime face (`ctx.webRuntime.trustedHosts` — the /api gateway's trust source). */
+/** The connection face (`ctx.connection` — the /api gateway's owner). */
+export interface PluginConnection {
+  /** DSH 0.2.3+ / 0.3.x admission: returns `{ rejection }` when refused. */
+  admit?(req: IncomingMessage): unknown
+  /** Non-loopback authorities this deployment serves (may be absent). */
+  trustedHosts?: readonly string[]
+  /** Legacy gateway fence (removed in DSH 0.2.3): 403/401 when refused, undefined when admitted. */
+  requestRejection?(req: IncomingMessage): number | undefined
+}
+
+/** Legacy web runtime face (removed in DSH 0.2.1; kept optional for older tests). */
 export interface PluginWebRuntime {
   trustedHosts: readonly string[]
 }
@@ -30,12 +40,16 @@ export interface PluginWebRuntime {
 export interface PluginWebRoute {
   kind: 'exact' | 'prefix'
   path: string
+  /** Host admission policy; DSH 0.2.3+ defaults to `required`. */
+  auth?: 'anonymous' | 'required' | 'deny' | ((request: never) => 'anonymous' | 'required' | 'deny')
   handler: (req: IncomingMessage, res: ServerResponse) => void | Promise<void>
 }
 
 /** One exact-path HTTP upgrade registration (mirror of WebUpgradeRoute). */
 export interface PluginWebUpgradeRoute {
   path: string
+  /** Host admission policy; DSH 0.2.3+ defaults to `required`. */
+  auth?: 'anonymous' | 'required' | 'deny' | ((request: never) => 'anonymous' | 'required' | 'deny')
   handler: (req: IncomingMessage, socket: Duplex, head: Buffer) => void | Promise<void>
 }
 
@@ -49,7 +63,12 @@ export interface PluginWebServer {
 export interface PluginContext {
   webServer: PluginWebServer
   sessions: PluginSessionStore
-  webRuntime: PluginWebRuntime
+  connection?: PluginConnection
+  webRuntime?: PluginWebRuntime
+  /** cordis' non-throwing service lookup. */
+  get?(name: string): unknown
+  /** Child-fiber injection for nested services like `connection.authentication`. */
+  inject?(deps: readonly string[], callback: (ctx: PluginContext) => void): unknown
   /** Register a lifecycle callback (DSH-vendored cordis): runs at plugin
    *  activation; its returned cleanup runs at disposal. */
   effect(fn: () => void | (() => void), label?: string): void

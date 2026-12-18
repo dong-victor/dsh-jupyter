@@ -119,6 +119,7 @@ export function makeRoutes(deps: JupyterRoutesDeps): { routes: WebRoute[]; upgra
     {
       kind: 'exact',
       path: JUPYTER_API.env,
+      auth: 'anonymous',
       handler: async (req, res) => {
         if (!guard(req, res, 'GET')) return
         const report = await detectEnv()
@@ -129,6 +130,7 @@ export function makeRoutes(deps: JupyterRoutesDeps): { routes: WebRoute[]; upgra
     {
       kind: 'exact',
       path: JUPYTER_API.kernels,
+      auth: 'anonymous',
       handler: async (req, res) => {
         if (!guard(req, res, 'GET')) return
         const url = new URL(req.url ?? '/', 'http://localhost')
@@ -158,6 +160,7 @@ export function makeRoutes(deps: JupyterRoutesDeps): { routes: WebRoute[]; upgra
     {
       kind: 'exact',
       path: JUPYTER_API.notebook,
+      auth: 'anonymous',
       handler: async (req, res) => {
         const method = req.method ?? 'GET'
         if (!fence(req)) {
@@ -204,6 +207,7 @@ export function makeRoutes(deps: JupyterRoutesDeps): { routes: WebRoute[]; upgra
     {
       kind: 'exact',
       path: JUPYTER_API.kernelStatus,
+      auth: 'anonymous',
       handler: async (req, res) => {
         if (!guard(req, res, 'GET')) return
         const url = new URL(req.url ?? '/', 'http://localhost')
@@ -215,6 +219,7 @@ export function makeRoutes(deps: JupyterRoutesDeps): { routes: WebRoute[]; upgra
     {
       kind: 'exact',
       path: JUPYTER_API.kernelStop,
+      auth: 'anonymous',
       handler: async (req, res) => {
         if (!guard(req, res, 'POST')) return
         const url = new URL(req.url ?? '/', 'http://localhost')
@@ -227,6 +232,7 @@ export function makeRoutes(deps: JupyterRoutesDeps): { routes: WebRoute[]; upgra
     {
       kind: 'exact',
       path: JUPYTER_API.kernelInterrupt,
+      auth: 'anonymous',
       handler: async (req, res) => {
         if (!guard(req, res, 'POST')) return
         const url = new URL(req.url ?? '/', 'http://localhost')
@@ -239,6 +245,7 @@ export function makeRoutes(deps: JupyterRoutesDeps): { routes: WebRoute[]; upgra
     {
       kind: 'exact',
       path: JUPYTER_API.kernelRestart,
+      auth: 'anonymous',
       handler: async (req, res) => {
         if (!guard(req, res, 'POST')) return
         const url = new URL(req.url ?? '/', 'http://localhost')
@@ -253,6 +260,7 @@ export function makeRoutes(deps: JupyterRoutesDeps): { routes: WebRoute[]; upgra
   // ---------------------------------------------- kernel stream (upgrade)
   const upgrade: WebUpgradeRoute = {
     path: JUPYTER_API.kernelWs,
+    auth: 'anonymous',
     handler: (req, socket, head) => {
       if (!fence(req)) {
         socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
