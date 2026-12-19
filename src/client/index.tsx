@@ -36,6 +36,7 @@ interface JupyterClientContext {
     register(definition: {
       readonly id: string
       readonly kind: string
+      readonly keepMounted?: boolean
       readonly patterns?: readonly string[]
       readonly priority?: 'extension' | 'builtin' | 'fallback'
       readonly canOpen?: (address: string) => boolean
@@ -84,6 +85,7 @@ export function apply(ctx: JupyterClientContext): void {
   ctx.effect(() => ctx.sidebarRightTabs.register({
     id: PLUGIN_ID,
     kind: 'jupyter',
+    keepMounted: true,
     patterns: ['*.ipynb'],
     priority: 'extension',
     canOpen: (address: string) => {
